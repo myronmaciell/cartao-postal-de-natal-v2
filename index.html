@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Árvore da Comunhão — Igreja Batista Salém</title>
+  <meta name="description" content="Sorteie um irmão ou irmã, escreva uma cartinha especial e pendure seu enfeite na Árvore da Comunhão da Igreja Batista Salém." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-cream" data-view="draw">
+  <!-- Ambient canvas for gentle floating sparkles/snow in tree view -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle top navigation -->
+  <header class="topbar" id="topbar">
+    <button type="button" class="brand-btn" id="btn-home" aria-label="Ir para o início">
+      <span class="topbar-logo-emblem" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+          <path d="M20 4c2.8 3.2 4 6.2 1.8 10.2C20.2 12.6 18 10 20 4Z" fill="#E5AE2B"/>
+          <path d="M16.5 9.5c1.6 2 2.4 4.2 1.2 6.8-1.4-1.3-2.6-3.4-1.2-6.8Z" fill="#B83227"/>
+          <path d="M23.5 9.5c1.4 2.8.8 5.2-1 7-.4-2.4-.2-4.6 1-7Z" fill="#F2C14E"/>
+          <path d="M6 21c5-2 9.5-1.5 14 1 4.5-2.5 9-3 14-1v2.5H6V21Z" fill="#B83227"/>
+          <path d="M16 25h8l-2 10-2 3-2-3-2-10Z" fill="#1A1614"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong id="header-event-title">Árvore da Comunhão</strong>
+        <small id="header-church-sub">Igreja Batista Salém</small>
+      </span>
+    </button>
+
+    <nav class="nav-pills" aria-label="Navegação principal">
+      <button type="button" class="nav-pill active" data-nav="draw" id="nav-draw">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="8" width="18" height="4" rx="1"/>
+          <path d="M12 8v13"/>
+          <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+          <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+        </svg>
+        <span>Sorteio</span>
+      </button>
+      <button type="button" class="nav-pill" data-nav="tree" id="nav-tree">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L6 10h3l-4 7h14l-4-7h3L12 2Z"/>
+          <path d="M12 17v5"/>
+        </svg>
+        <span>Árvore</span>
+        <span class="pill-count" id="nav-tree-count">0</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="util-btn" id="btn-text-size" title="Aumentar tamanho das letras" aria-label="Aumentar tamanho das letras" aria-pressed="false">
+        <span class="util-icon-text" aria-hidden="true">A+</span>
+        <span class="util-label">Letra maior</span>
+      </button>
+      <button type="button" class="util-btn" id="btn-sound" title="Ativar ou desligar sons" aria-label="Alternar sons">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <span class="util-label" id="sound-label">Som</span>
+      </button>
+      <button type="button" class="util-btn" id="btn-projector" title="Modo Telão para projetar na igreja" aria-label="Modo Telão">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <span class="util-label">Telão</span>
+      </button>
+      <!-- Restricted admin access controls -->
+      <span class="admin-session-pill" id="admin-session-pill" hidden>
+        <span class="session-dot" aria-hidden="true"></span>
+        <span id="admin-session-role">Admin</span>
+        <button type="button" class="session-action-btn" id="btn-open-admin-panel">Painel</button>
+        <button type="button" class="session-action-btn logout" id="btn-admin-logout" title="Sair do modo administrador">Sair</button>
+      </span>
+      <button type="button" class="util-btn admin-lock-btn" id="btn-admin" title="Acesso restrito para administradores" aria-label="Acesso de administrador">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span class="util-label">Admin</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app-main">
+    <!-- ==================== VIEW 1: WELCOME & DRAW ==================== -->
+    <section class="view view-draw active" id="view-draw" aria-labelledby="draw-heading">
+      <div class="draw-ornament-corner corner-tl" aria-hidden="true"></div>
+      <div class="draw-ornament-corner corner-tr" aria-hidden="true"></div>
+      <div class="draw-ornament-corner corner-bl" aria-hidden="true"></div>
+      <div class="draw-ornament-corner corner-br" aria-hidden="true"></div>
+
+      <div class="draw-shell">
+        <p class="eyebrow" id="draw-subtitle">Natal 2026 • Igreja Batista Salém</p>
+        <h1 id="draw-heading" class="hero-title">
+          Envie uma cartinha de<br /><em>carinho e oração</em>
+        </h1>
+        <p class="hero-lead">
+          É muito simples participar! Siga os 3 passos abaixo e sua cartinha virará uma bolinha na nossa Árvore de Natal.
+        </p>
+
+        <!-- Clear 3-Step Visual Guide for older adults -->
+        <ol class="steps-guide" aria-label="Como participar em 3 passos">
+          <li class="step-pill active">
+            <span class="step-num">1</span>
+            <span><strong>Sortear</strong> um nome</span>
+          </li>
+          <li class="step-arrow" aria-hidden="true">→</li>
+          <li class="step-pill">
+            <span class="step-num">2</span>
+            <span><strong>Escrever</strong> a cartinha</span>
+          </li>
+          <li class="step-arrow" aria-hidden="true">→</li>
+          <li class="step-pill">
+            <span class="step-num">3</span>
+            <span><strong>Ver</strong> na árvore</span>
+          </li>
+        </ol>
+
+        <!-- Draw state 3D LED card -->
+        <div class="led-card-wrap card-3d" data-tilt="subtle">
+          <div class="draw-card led-card-inner" id="draw-card">
+            <!-- Idle / Start -->
+            <div class="draw-phase" id="draw-phase-idle">
+              <p class="card-simple-guide">
+                Se quiser, escreva seu nome abaixo para não sortear você mesmo.<br />Depois, é só clicar no botão vermelho.
+              </p>
+              <div class="field-group">
+                <label for="input-my-name">Qual é o seu nome? <span class="label-hint">(pode deixar em branco se preferir)</span></label>
+                <input
+                  type="text"
+                  id="input-my-name"
+                  list="participants-datalist"
+                  placeholder="Escreva seu nome aqui..."
+                  autocomplete="off"
+                  maxlength="60"
+                />
+                <datalist id="participants-datalist"></datalist>
+              </div>
+
+              <button type="button" class="btn-primary btn-3d btn-draw-cta" id="btn-start-draw">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>
+                </svg>
+                <span>CLIQUE AQUI PARA SORTEAR</span>
+              </button>
+
+              <div class="draw-stats">
+                <span class="stat-badge"><strong id="stat-letters">0</strong> cartinhas na árvore</span>
+                <span class="stat-badge"><strong id="stat-people">0</strong> nomes no sorteio</span>
+              </div>
+            </div>
+
+            <!-- Shuffling Animation -->
+            <div class="draw-phase" id="draw-phase-rolling" style="display:none;" aria-live="polite">
+              <div class="envelope-ritual">
+                <div class="wax-seal-spin" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" width="46" height="46" fill="none">
+                    <path d="M24 6c4 5 6 10 2.5 16.5C23.5 19.5 19.5 15 24 6Z" fill="#FDF9EC"/>
+                    <path d="M18 14c2.5 3.5 3.5 7 1.5 11.5-2.5-2-4.5-6-1.5-11.5Z" fill="#F2C14E"/>
+                    <path d="M12 29c4.5-2.5 8.5-2 12 1 3.5-3 7.5-3.5 12-1v3.5H12V29Z" fill="#FDF9EC"/>
+                  </svg>
+                </div>
+                <p class="rolling-label">Sorteando um nome especial...</p>
+                <div class="rolling-name" id="rolling-name">—</div>
+              </div>
+            </div>
+
+            <!-- Revealed Result -->
+            <div class="draw-phase" id="draw-phase-reveal" style="display:none;" aria-live="polite">
+              <div class="reveal-confetti" id="reveal-confetti" aria-hidden="true"></div>
+              <p class="reveal-kicker">Você tirou no sorteio:</p>
+              <div class="reveal-name" id="reveal-name">—</div>
+              <p class="reveal-message" id="reveal-message">
+                Agora escreva uma mensagem bonita de carinho, gratidão ou oração para essa pessoa!
+              </p>
+              <div class="reveal-actions">
+                <button type="button" class="btn-primary btn-3d btn-xl" id="btn-go-write">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                  </svg>
+                  <span id="btn-go-write-label">Escrever cartinha</span>
+                </button>
+                <button type="button" class="btn-ghost btn-lg-soft" id="btn-redraw">Sortear outro nome</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="draw-footer-links">
+          <button type="button" class="btn-tree-shortcut btn-3d" id="btn-peek-tree">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L6 10h3l-4 7h14l-4-7h3L12 2Z"/>
+              <path d="M12 17v5"/>
+            </svg>
+            <span>Só quero ver a Árvore de Cartinhas</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: WRITE LETTER ==================== -->
+    <section class="view view-write" id="view-write" aria-labelledby="write-heading">
+      <div class="write-shell">
+        <div class="write-topbar">
+          <button type="button" class="back-link" id="btn-back-draw">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+            </svg>
+            <span>Voltar ao sorteio</span>
+          </button>
+          <span class="write-step-indicator">Passo 2 de 2 • Escreva sua cartinha</span>
+        </div>
+
+        <div class="write-grid">
+          <!-- Stationery Letter 3D LED Card -->
+          <div class="led-card-wrap card-3d" data-tilt="subtle">
+            <form class="stationery-card led-card-inner" id="letter-form" novalidate>
+              <div class="stationery-header">
+                <div>
+                  <p class="stationery-eyebrow">Igreja Batista Salém • Cartinha de Natal</p>
+                  <h2 id="write-heading" class="stationery-to">
+                    Para: <span id="write-recipient-name">—</span>
+                  </h2>
+                </div>
+                <div class="recipient-edit-wrap">
+                  <button type="button" class="tiny-link" id="btn-change-recipient" title="Trocar destinatário">Trocar nome</button>
+                </div>
+              </div>
+
+              <div class="mood-row" role="group" aria-label="Tema da cartinha">
+                <span class="mini-label">1. Escolha o sentimento da sua mensagem:</span>
+                <div class="chip-group" id="tag-chips">
+                  <button type="button" class="chip active" data-tag="Gratidão">Gratidão</button>
+                  <button type="button" class="chip" data-tag="Oração">Oração</button>
+                  <button type="button" class="chip" data-tag="Encorajamento">Encorajamento</button>
+                  <button type="button" class="chip" data-tag="Alegria">Alegria</button>
+                  <button type="button" class="chip" data-tag="Paz">Paz</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="input-message">2. Escreva sua cartinha abaixo:</label>
+                <textarea
+                  id="input-message"
+                  rows="7"
+                  maxlength="700"
+                  placeholder="Escreva aqui com carinho uma palavra para abençoar a vida desta pessoa..."
+                  required
+                ></textarea>
+                <div class="textarea-meta">
+                  <span id="msg-error" class="field-error" role="alert"></span>
+                  <span class="char-count"><span id="char-current">0</span> / 700 letras</span>
+                </div>
+              </div>
+
+              <!-- Biblical verse inspirations -->
+              <div class="verse-box">
+                <span class="mini-label">Quer colocar um versículo? Toque em um abaixo:</span>
+                <div class="verse-chips" id="verse-chips"></div>
+              </div>
+
+              <!-- Sender options -->
+              <div class="sender-row">
+                <div class="field-group sender-input-wrap" id="sender-input-wrap">
+                  <label for="input-sender">3. Assinatura (De:)</label>
+                  <input
+                    type="text"
+                    id="input-sender"
+                    placeholder="Escreva seu nome aqui"
+                    maxlength="60"
+                  />
+                </div>
+                <label class="toggle-wrap" id="anon-toggle-wrap">
+                  <input type="checkbox" id="input-anonymous" />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                  <span class="toggle-text">Não mostrar meu nome (secreto)</span>
+                </label>
+              </div>
+            </form>
+          </div>
+
+          <!-- Ornament Preview 3D LED Card -->
+          <div class="ornament-sticky">
+            <div class="led-card-wrap led-card-dark card-3d" data-tilt="normal">
+              <aside class="ornament-studio led-card-inner" aria-label="Personalize seu enfeite">
+                <div class="studio-preview-stage">
+                  <p class="studio-badge">4. Escolha sua bolinha</p>
+                  <div class="preview-hanging" id="preview-hanging">
+                    <svg id="preview-ornament-svg" viewBox="0 0 180 240" width="180" height="240" aria-label="Prévia da bolinha de Natal"></svg>
+                  </div>
+                  <p class="preview-tag">Para: <strong id="preview-recipient">—</strong></p>
+                </div>
+
+                <div class="studio-controls">
+                  <div class="control-block">
+                    <span class="mini-label light">Cor da bolinha</span>
+                    <div class="color-swatches" id="color-swatches" role="radiogroup" aria-label="Cor da bolinha"></div>
+                  </div>
+
+                  <div class="control-block">
+                    <span class="mini-label light">Desenho</span>
+                    <div class="pattern-grid" id="pattern-grid" role="radiogroup" aria-label="Estilo da bolinha"></div>
+                  </div>
+
+                  <button type="submit" form="letter-form" class="btn-gold btn-3d btn-hang" id="btn-submit-letter">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2L6 10h3l-4 7h14l-4-7h3L12 2Z"/>
+                      <path d="M12 17v5"/>
+                    </svg>
+                    <span>PENDURAR NA ÁRVORE</span>
+                  </button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: THE TREE ==================== -->
+    <section class="view view-tree" id="view-tree" aria-labelledby="tree-heading">
+      <div class="tree-hud">
+        <div class="tree-hud-left">
+          <h1 id="tree-heading" class="tree-title">Árvore da Comunhão</h1>
+          <p class="tree-subtitle">
+            <span id="tree-count-label">0 cartinhas penduradas</span> • <strong>Toque em qualquer bolinha colorida</strong> para abrir e ler
+          </p>
+        </div>
+        <div class="tree-hud-controls">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" id="tree-search" placeholder="Encontrar um nome..." aria-label="Encontrar um nome na árvore" />
+          </div>
+          <button type="button" class="btn-outline-light" id="btn-random-letter">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+            <span>Aleatória</span>
+          </button>
+          <button type="button" class="btn-gold btn-sm" id="btn-new-draw-from-tree">
+            <span>+ Nova cartinha</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Color filter strip -->
+      <div class="tree-filter-strip" id="tree-filter-strip">
+        <div class="filter-dots" id="tree-color-filters" aria-label="Filtrar por cor"></div>
+        <span class="search-status" id="tree-search-status" aria-live="polite"></span>
+      </div>
+
+      <!-- Interactive Tree Stage -->
+      <div class="tree-stage">
+        <div class="tree-glow-halo" aria-hidden="true"></div>
+        <div class="tree-svg-wrap" id="tree-svg-wrap">
+          <svg id="christmas-tree-svg" viewBox="0 0 760 880" role="img" aria-label="Árvore de Natal com bolinhas que representam cartinhas da igreja"></svg>
+          <div id="ornament-tooltip" class="ornament-tooltip" role="tooltip" hidden>
+            <span class="tooltip-color" id="tooltip-color"></span>
+            <div class="tooltip-body">
+              <strong id="tooltip-name">—</strong>
+              <small id="tooltip-meta">Clique para ler a cartinha</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty state banner when zero letters exist -->
+        <div class="tree-empty-overlay" id="tree-empty-overlay" hidden>
+          <p>A árvore está prontinha para receber a primeira cartinha!</p>
+          <button type="button" class="btn-gold" id="btn-empty-draw">Sortear o primeiro nome</button>
+        </div>
+
+        <!-- Projector side spotlight card (only shown in projector mode) -->
+        <aside class="projector-card" id="projector-card" hidden aria-live="polite">
+          <div class="led-card-wrap led-card-dark">
+            <div class="projector-card-inner led-card-inner">
+              <img
+                src="assets/logo-salem.jpg"
+                alt="Igreja Batista Salém"
+                class="projector-logo"
+                onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='file:///C:/Users/IB%20Sal%C3%A9m/.gemini/antigravity/brain/d6e84795-151b-4ef9-bb7a-1ef1060294a3/.user_uploaded/media_1797776489706_c51f8448.jpg';}else{this.style.display='none';}"
+              />
+              <span class="projector-kicker" id="proj-tag">Gratidão</span>
+              <h2 id="proj-to">Para: —</h2>
+              <p id="proj-message">—</p>
+              <footer id="proj-from">—</footer>
+            </div>
+          </div>
+          <div class="projector-controls">
+            <button type="button" class="btn-outline-light btn-xs" id="proj-prev">Anterior</button>
+            <button type="button" class="btn-outline-light btn-xs" id="proj-play-toggle">Pausar</button>
+            <button type="button" class="btn-outline-light btn-xs" id="proj-next">Próxima</button>
+            <button type="button" class="btn-gold btn-xs" id="btn-exit-projector">Sair do Telão</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="tree-bottom-bar">
+        <span class="tree-footer-note" id="tree-footer-note">Igreja Batista Salém • Que a paz de Cristo encha cada lar</span>
+      </div>
+    </section>
+<!-- ==================== MODAL: READ LETTER ==================== -->
+  <div class="modal-backdrop" id="modal-letter" hidden role="dialog" aria-modal="true" aria-labelledby="modal-letter-to">
+    <div class="led-card-wrap modal-led-wrap">
+      <div class="letter-modal led-card-inner">
+        <button type="button" class="modal-close-labeled" id="btn-close-letter" aria-label="Fechar cartinha">
+          <span>Fechar</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+      <div class="letter-modal-paper">
+        <div class="letter-modal-crest">
+          <div class="mini-ornament-badge" id="modal-ornament-badge" aria-hidden="true"></div>
+          <span class="letter-modal-church">Igreja Batista Salém</span>
+          <span class="letter-tag-pill" id="modal-letter-tag">Gratidão</span>
+        </div>
+
+        <h2 id="modal-letter-to" class="letter-modal-to">Para: —</h2>
+
+        <div class="letter-modal-body" id="modal-letter-body"></div>
+
+        <div class="letter-modal-signoff">
+          <span class="wax-seal-mini" aria-hidden="true">✦</span>
+          <div>
+            <p class="letter-modal-from" id="modal-letter-from">—</p>
+            <time class="letter-modal-date" id="modal-letter-date">—</time>
+          </div>
+        </div>
+      </div>
+
+      <div class="letter-modal-footer">
+        <button type="button" class="modal-nav-btn" id="btn-prev-letter">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Anterior</span>
+        </button>
+        <div class="letter-modal-mid">
+          <span id="modal-letter-index">1 / 1</span>
+          <button type="button" class="tiny-danger" id="btn-delete-letter" title="Remover esta cartinha" hidden>Remover</button>
+        </div>
+        <button type="button" class="modal-nav-btn" id="btn-next-letter">
+          <span>Próxima</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN LOGIN / OWNER SETUP ==================== -->
+  <div class="modal-backdrop" id="modal-auth" hidden role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="led-card-wrap modal-auth-wrap">
+      <div class="auth-modal led-card-inner">
+        <div class="auth-header">
+          <div>
+            <p class="eyebrow left">Acesso Restrito</p>
+            <h2 id="auth-title">Área do Administrador</h2>
+          </div>
+          <button type="button" class="modal-close dark" id="btn-close-auth" aria-label="Fechar janela de acesso">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- First-time Owner Registration -->
+        <form id="auth-setup-form" class="auth-body" hidden novalidate>
+          <div class="info-banner amber">
+            <strong>Primeira configuração:</strong> ainda não há um responsável cadastrado neste navegador. Crie abaixo a sua conta de <strong>Proprietário(a)</strong>. Só você poderá entrar no painel e adicionar outros administradores.
+          </div>
+          <div class="field-group">
+            <label for="setup-name">Seu nome</label>
+            <input type="text" id="setup-name" placeholder="Ex.: Pastor Daniel / Ana Souza" maxlength="60" required />
+          </div>
+          <div class="field-group">
+            <label for="setup-email">Seu e-mail ou usuário</label>
+            <input type="text" id="setup-email" placeholder="ex.: lider@salem.org" maxlength="80" autocomplete="username" required />
+          </div>
+          <div class="field-group">
+            <label for="setup-pass">Crie uma senha <span class="label-hint">(mínimo 6 caracteres)</span></label>
+            <div class="pass-field">
+              <input type="password" id="setup-pass" placeholder="Digite sua senha" minlength="6" maxlength="64" autocomplete="new-password" required />
+              <button type="button" class="pass-toggle" data-target="setup-pass">Mostrar</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="setup-pass-confirm">Repita a senha</label>
+            <input type="password" id="setup-pass-confirm" placeholder="Digite a senha novamente" minlength="6" maxlength="64" autocomplete="new-password" required />
+          </div>
+          <p class="field-error" id="auth-setup-error" role="alert"></p>
+          <button type="submit" class="btn-primary btn-3d auth-submit-btn">Criar conta de Proprietário(a)</button>
+        </form>
+
+        <!-- Login Form for Owner & Invited Admins -->
+        <form id="auth-login-form" class="auth-body" hidden novalidate>
+          <div class="info-banner">
+            Esta área é <strong>exclusiva</strong> para o responsável e administradores autorizados. Todos os demais visitantes continuam usando normalmente o sorteio e a árvore.
+          </div>
+          <div class="field-group">
+            <label for="login-email">E-mail ou usuário</label>
+            <input type="text" id="login-email" placeholder="Digite seu e-mail ou usuário" autocomplete="username" required />
+          </div>
+          <div class="field-group">
+            <label for="login-pass">Senha</label>
+            <div class="pass-field">
+              <input type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password" required />
+              <button type="button" class="pass-toggle" data-target="login-pass">Mostrar</button>
+            </div>
+          </div>
+          <p class="field-error" id="auth-login-error" role="alert"></p>
+          <button type="submit" class="btn-primary btn-3d auth-submit-btn">Entrar no Painel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN / SETTINGS ==================== -->
+  <div class="modal-backdrop" id="modal-admin" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="admin-modal">
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow left">Painel Protegido • <span id="admin-current-identity">—</span></p>
+          <h2 id="admin-title">Administração da Igreja</h2>
+        </div>
+        <button type="button" class="modal-close dark" id="btn-close-admin" aria-label="Fechar configurações">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="participants" role="tab" aria-selected="true">Participantes</button>
+        <button type="button" class="admin-tab" data-tab="event" role="tab" aria-selected="false">Evento & Regras</button>
+        <button type="button" class="admin-tab" data-tab="admins" role="tab" aria-selected="false">Administradores</button>
+        <button type="button" class="admin-tab" data-tab="data" role="tab" aria-selected="false">Dados & Backup</button>
+      </div>
+
+      <div class="admin-body">
+        <!-- Tab 1: Participants -->
+        <div class="admin-panel active" id="tab-participants">
+          <div class="info-banner">
+            Digite <strong>um nome por linha</strong>. O sorteio prioriza quem ainda não recebeu uma cartinha na árvore.
+          </div>
+          <div class="field-group">
+            <label for="admin-participants-text">Lista de nomes (<span id="admin-participants-count">0</span>)</label>
+            <textarea id="admin-participants-text" rows="9" placeholder="Ana Beatriz Souza&#10;Carlos Eduardo Lima&#10;..."></textarea>
+          </div>
+          <div class="admin-inline-actions">
+            <button type="button" class="btn-primary btn-sm" id="btn-save-participants">Salvar lista</button>
+          </div>
+          <div class="coverage-box">
+            <span class="mini-label">Cobertura na árvore</span>
+            <p id="admin-coverage-text">—</p>
+            <div class="coverage-bar"><div id="admin-coverage-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Event & Rules -->
+        <div class="admin-panel" id="tab-event">
+          <div class="field-group">
+            <label for="admin-event-title">Título da árvore / evento</label>
+            <input type="text" id="admin-event-title" maxlength="48" />
+          </div>
+          <div class="field-group">
+            <label for="admin-event-subtitle">Subtítulo de boas-vindas</label>
+            <input type="text" id="admin-event-subtitle" maxlength="80" />
+          </div>
+          <div class="field-group">
+            <label for="admin-footer-note">Frase de rodapé na árvore</label>
+            <input type="text" id="admin-footer-note" maxlength="90" />
+          </div>
+          <div class="toggle-list">
+            <label class="rule-toggle">
+              <input type="checkbox" id="rule-allow-anon" />
+              <span>Permitir enviar cartinhas em segredo (anônimas)</span>
+            </label>
+            <label class="rule-toggle">
+              <input type="checkbox" id="rule-allow-redraw" />
+              <span>Permitir clicar em "Sortear outra pessoa"</span>
+            </label>
+            <label class="rule-toggle">
+              <input type="checkbox" id="rule-prioritize-unreceived" />
+              <span>Priorizar quem ainda não recebeu cartinha</span>
+            </label>
+            <label class="rule-toggle">
+              <input type="checkbox" id="rule-projector-admin-only" />
+              <span>Somente administradores podem ativar o Modo Telão</span>
+            </label>
+          </div>
+          <div class="admin-inline-actions">
+            <button type="button" class="btn-primary btn-sm" id="btn-save-settings">Salvar configurações</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Authorized Admins (RBAC) -->
+        <div class="admin-panel" id="tab-admins">
+          <div class="info-banner amber">
+            <strong>Segurança em produção:</strong> neste modo local (<code>localStorage</code>) a trava protege o uso no dia a dia. Para segurança real entre vários celulares na internet (bloqueando qualquer alteração por código no navegador), aplique o arquivo <code>supabase-security.sql</code> incluído na pasta do projeto.
+          </div>
+
+          <div class="admins-list-wrap">
+            <span class="mini-label">Pessoas com acesso ao painel</span>
+            <div id="admins-list" class="admins-list"></div>
+          </div>
+
+          <!-- Owner-only: Add new Admin -->
+          <form id="add-admin-form" class="add-admin-box" hidden novalidate>
+            <span class="mini-label">Adicionar novo administrador (somente Proprietário)</span>
+            <div class="add-admin-grid">
+              <input type="text" id="new-admin-name" placeholder="Nome completo" maxlength="60" required />
+              <input type="text" id="new-admin-email" placeholder="E-mail ou usuário" maxlength="80" required />
+              <input type="password" id="new-admin-pass" placeholder="Senha inicial (mín. 6)" minlength="6" maxlength="64" required />
+              <button type="submit" class="btn-primary btn-sm">+ Adicionar</button>
+            </div>
+            <p class="field-error" id="add-admin-error" role="alert"></p>
+          </form>
+
+          <p class="info-banner" id="non-owner-notice" hidden>
+            Você está conectado(a) como <strong>Administrador(a)</strong>. Apenas o(a) <strong>Proprietário(a)</strong> pode adicionar, bloquear ou remover outros administradores.
+          </p>
+
+          <!-- Change own password -->
+          <form id="change-pass-form" class="change-pass-box" novalidate>
+            <span class="mini-label">Alterar minha senha</span>
+            <div class="change-pass-row">
+              <input type="password" id="current-own-pass" placeholder="Senha atual" required />
+              <input type="password" id="new-own-pass" placeholder="Nova senha (mín. 6)" minlength="6" required />
+              <button type="submit" class="btn-ghost btn-sm">Atualizar</button>
+            </div>
+            <p class="field-error" id="change-pass-error" role="alert"></p>
+          </form>
+
+          <!-- Audit log -->
+          <div class="audit-box">
+            <span class="mini-label">Últimas ações administrativas</span>
+            <ul id="audit-log-list" class="audit-list"></ul>
+          </div>
+        </div>
+
+        <!-- Tab 4: Data & Backup -->
+        <div class="admin-panel" id="tab-data">
+          <div class="info-banner amber">
+            <strong>Modo local ativo:</strong> as cartinhas e nomes ficam salvos neste navegador (<code>localStorage</code>). Você pode exportar um backup JSON a qualquer momento ou conectar a um banco em nuvem (como Supabase) para compartilhar ao vivo entre celulares.
+          </div>
+          <div class="data-actions-grid">
+            <button type="button" class="btn-ghost" id="btn-export-json">Exportar backup (.json)</button>
+            <label class="btn-ghost file-btn">
+              Importar backup (.json)
+              <input type="file" id="input-import-json" accept="application/json" hidden />
+            </label>
+            <button type="button" class="btn-ghost" id="btn-remove-demos">Remover cartinhas de exemplo</button>
+            <button type="button" class="btn-ghost" id="btn-seed-demos">Recarregar cartinhas de exemplo</button>
+          </div>
+          <div class="danger-zone">
+            <div>
+              <strong>Zerar árvore</strong>
+              <small>Apaga permanentemente todas as cartinhas deste navegador.</small>
+            </div>
+            <button type="button" class="btn-danger btn-sm" id="btn-clear-all">Apagar tudo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
